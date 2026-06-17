@@ -1,0 +1,58 @@
+workflow:
+  id: analytics-full-cycle
+  name: "Analytics Full Cycle"
+  version: 1.0.0
+  description: >-
+    Pipeline analítico completo: profiling → limpeza → EDA → visualização →
+    relatório de insights, com quality gate entre limpeza e análise.
+  type: orchestration
+  entry_agent: analytics-chief
+
+  state_machine:
+    states: [init, profiling, gate, cleaning, eda, viz, insights, complete, failed]
+    transitions:
+      - { trigger: start,            source: init,     dest: profiling }
+      - { trigger: profiled,         source: profiling, dest: gate }
+      - { trigger: gate_pass,        source: gate,     dest: eda }
+      - { trigger: gate_fail,        source: gate,     dest: cleaning }
+      - { trigger: cleaned,          source: cleaning, dest: gate }
+      - { trigger: eda_done,         source: eda,      dest: viz }
+      - { trigger: viz_done,         source: viz,      dest: insights }
+      - { trigger: insights_done,    source: insights, dest: complete }
+      - { trigger: fail,             source: '*',      dest: failed }
+
+  sequence:
+    - phase: profiling
+      agent: data-engineer
+      task: profile-dataset
+      output: "Score de qualidade 0-100"
+    - phase: gate
+      agent: analytics-chief
+      checklist: data-quality-gate
+      rule: "score >= 70 → eda; senão → cleaning"
+    - phase: cleaning
+      agent: data-engineer
+      task: build-pipeline
+      output: "Dataset processado + score after"
+      max_retries: 3
+    - phase: eda
+      agent: data-analyst
+      task: exploratory-analysis
+      output: "Achados + testes com incerteza"
+    - phase: viz
+      agent: viz-specialist
+      task: build-dashboard
+      output: "Dashboard + specs de gráficos"
+    - phase: insights
+      agent: insights-strategist
+      task: generate-insights-report
+      checklist: analysis-quality-checklist
+      output: "Relatório de insights + recomendações"
+
+  final_output:
+    consolidated_by: analytics-chief
+    includes:
+      - "Score de qualidade before/after"
+      - "Principais achados (com incerteza)"
+      - "Dashboard"
+      - "Recomendações priorizadas"

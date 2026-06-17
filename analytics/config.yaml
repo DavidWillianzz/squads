@@ -1,0 +1,143 @@
+name: analytics
+display_name: "Data & Analytics Squad"
+version: "1.0.0"
+domain: data-analytics
+description: >-
+  Squad de Dados & Analytics. Recebe datasets brutos, faz profiling e limpeza,
+  monta pipelines, executa análise exploratória, modela estatística/ML básico,
+  constrói dashboards e entrega relatórios de insights acionáveis com
+  before/after de qualidade dos dados (score 0-100).
+author: Wind Digital
+icon: "📊"
+entry_agent: analytics-chief
+slashPrefix: analytics
+
+keywords:
+  - data
+  - dados
+  - analytics
+  - data analysis
+  - análise de dados
+  - etl
+  - data pipeline
+  - exploratory data analysis
+  - eda
+  - data quality
+  - dashboard
+  - kpi
+  - métricas
+  - estatística
+  - data storytelling
+  - business intelligence
+
+# ───────────────────────────────────────────────────────────────
+# TIER STRUCTURE (Chief → Masters → Specialists → Support)
+# ───────────────────────────────────────────────────────────────
+tier_structure:
+  tier_0:
+    role: "Diagnóstico & Orquestração"
+    agents: ["analytics-chief"]
+  tier_1:
+    role: "Masters (executores core)"
+    agents: ["data-engineer", "data-analyst", "insights-strategist"]
+  tier_2:
+    role: "Specialists (nicho)"
+    agents: ["viz-specialist"]
+
+# ───────────────────────────────────────────────────────────────
+# DATA QUALITY SCORING (0-100) — usado pelo data-quality-gate
+# ───────────────────────────────────────────────────────────────
+scoring_system:
+  total: 100
+  categories:
+    completeness:
+      weight: 25
+      agent: "data-engineer"
+      checks: "Valores ausentes, cobertura de colunas, linhas vazias, nulls"
+    validity:
+      weight: 20
+      agent: "data-engineer"
+      checks: "Tipos corretos, formatos, ranges válidos, domínios permitidos"
+    consistency:
+      weight: 15
+      agent: "data-engineer"
+      checks: "Duplicatas, integridade referencial, unidades, padronização"
+    accuracy:
+      weight: 15
+      agent: "data-analyst"
+      checks: "Outliers, plausibilidade, conferência contra fonte de verdade"
+    timeliness:
+      weight: 10
+      agent: "data-engineer"
+      checks: "Atualidade, gaps temporais, frescor dos dados"
+    interpretability:
+      weight: 15
+      agent: "insights-strategist"
+      checks: "Clareza de métricas, documentação, narrativa acionável"
+
+workspace_integration:
+  level: read_write
+  rationale: "Lê datasets brutos do workspace e grava artefatos analíticos de volta"
+  read_paths:
+    - workspace/data/raw/
+  write_paths:
+    - workspace/data/processed/
+    - workspace/data/reports/
+  template_namespace: analytics
+
+# ───────────────────────────────────────────────────────────────
+# PATTERN LIBRARY (config-tmpl)
+# ───────────────────────────────────────────────────────────────
+pattern_library:
+  prefix: AN
+  naming_convention:
+    format: "{PREFIX}-{CATEGORY}-{NUMBER}"
+    example: "AN-TP-001"
+  categories:
+    - id: TP
+      name: "Task Patterns"
+      description: "Padrões de estrutura e execução de tasks"
+    - id: EP
+      name: "Executor Patterns"
+      description: "Padrões de seleção de executor"
+    - id: PP
+      name: "Process Patterns"
+      description: "Padrões de processo/workflow"
+    - id: IP
+      name: "Integration Patterns"
+      description: "Padrões de integração externa"
+    - id: DP
+      name: "Documentation Patterns"
+      description: "Padrões de documentação"
+  patterns: []
+
+task_standards:
+  enforce_anatomy: true
+  validator: "AN-TP-001"
+  required_fields:
+    - task_name
+    - status
+    - responsible_executor
+    - execution_type
+    - input
+    - output
+    - action_items
+    - acceptance_criteria
+  optional_fields:
+    - estimated_time
+    - dependencies
+    - templates
+    - quality_gate
+
+workflow_config:
+  checkpoint_policy: always_active
+  fail_fast: true
+  allow_manual_override: false
+
+maturity:
+  level: DEVELOPING
+  score: 7.5
+  notes: "Estrutura completa, agentes funcionais, tasks executáveis."
+
+requires:
+  aiox-version: ">=1.0.0"
